@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>SOC Internal Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Segoe UI, sans-serif; background: #f5f6fa; }
+
+        .topbar {
+            background: #0078d4;
+            color: white;
+            padding: 14px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .topbar a { color: white; font-size: 13px; text-decoration: none; opacity: 0.85; }
+
+        .container { max-width: 860px; margin: 48px auto; padding: 0 20px; }
+        h1 { font-size: 22px; color: #1a1a2e; margin-bottom: 6px; }
+        p.sub { color: #666; font-size: 14px; margin-bottom: 32px; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .card:hover { transform: translateY(-3px); }
+        .card .icon { font-size: 32px; margin-bottom: 12px; }
+        .card h3 { font-size: 15px; color: #222; margin-bottom: 6px; }
+        .card p  { font-size: 13px; color: #888; line-height: 1.5; }
+        .badge {
+            display: inline-block;
+            background: #e8f4fd;
+            color: #0078d4;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+
+        .activity {
+            margin-top: 40px;
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+        .activity h2 { font-size: 16px; margin-bottom: 16px; }
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+        .log-item:last-child { border-bottom: none; }
+        .log-item .time { color: #aaa; }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <strong>SOC Internal Portal</strong>
+    <span>{{ user.name }} &nbsp;·&nbsp; {{ user.email }}</span>
+    <a href="/logout">Déconnexion</a>
+</div>
+
+<div class="container">
+    <h1>Tableau de bord</h1>
+    <p class="sub">Plateforme interne de gestion des ressources SOC</p>
+
+    <div class="cards">
+        <div class="card" onclick="logAction('Rapports')">
+            <div class="icon">📊</div>
+            <h3>Rapports</h3>
+            <p>Rapports mensuels et analyses de sécurité.</p>
+            <span class="badge">12 fichiers</span>
+        </div>
+        <div class="card" onclick="logAction('Documents')">
+            <div class="icon">📁</div>
+            <h3>Documents</h3>
+            <p>Documentation interne et procédures SOC.</p>
+            <span class="badge">34 fichiers</span>
+        </div>
+        <div class="card" onclick="logAction('Parametres')">
+            <div class="icon">⚙️</div>
+            <h3>Paramètres</h3>
+            <p>Configuration du compte utilisateur.</p>
+            <span class="badge">Mon compte</span>
+        </div>
+    </div>
+
+    <div class="activity">
+        <h2>Activité récente</h2>
+        <div id="log-list">
+            <div class="log-item">
+                <span>Connexion au portail</span>
+                <span class="time" id="login-time"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("login-time").textContent =
+        new Date().toLocaleTimeString("fr-FR");
+
+    function logAction(section) {
+        // Ajoute visuellement dans le journal
+        const list = document.getElementById("log-list");
+        const item = document.createElement("div");
+        item.className = "log-item";
+        item.innerHTML = `
+            <span>Accès : <strong>${section}</strong></span>
+            <span class="time">${new Date().toLocaleTimeString("fr-FR")}</span>
+        `;
+        list.appendChild(item);
+
+        // Notifie le backend → log serveur → Defender
+        fetch(`/activity?section=${section}`);
+    }
+</script>
+
+</body>
+</html>
